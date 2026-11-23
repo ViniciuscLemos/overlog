@@ -17,10 +17,12 @@ export interface SetLike {
   done: boolean;
 }
 
-// "82,5" from the iPhone's decimal keyboard, "82.5", " 80 "
+// "82,5" from the iPhone's decimal keyboard, "82.5", " 80 ", and "82,5 kg" or "10x"
+// from someone who types the unit out of habit
 export function parseNumber(text: string): number | null {
-  const n = Number(text.trim().replace(',', '.'));
-  return text.trim() === '' || !Number.isFinite(n) || n < 0 ? null : n;
+  const clean = text.trim().toLowerCase().replace(/\s*(kg|x|reps?)$/, '');
+  const n = Number(clean.replace(',', '.'));
+  return clean === '' || !Number.isFinite(n) || n < 0 ? null : n;
 }
 
 export const formatKg = (kg: number) => {

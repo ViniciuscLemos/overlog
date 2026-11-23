@@ -13,6 +13,10 @@ describe('typing numbers', () => {
     expect(parseNumber(' 80 ')).toBe(80);
     expect(parseNumber('')).toBeNull();
     expect(parseNumber('abc')).toBeNull();
+    expect(parseNumber('82,5 kg')).toBe(82.5);
+    expect(parseNumber('10x')).toBe(10);
+    expect(parseNumber('8 reps')).toBe(8);
+    expect(parseNumber('kg')).toBeNull();
     expect(parseNumber('-5')).toBeNull();
   });
 
