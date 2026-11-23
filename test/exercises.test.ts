@@ -74,6 +74,19 @@ describe('similar', () => {
   });
 });
 
+describe('portuguese words for exercises still in english', () => {
+  it('flexão finds the push ups that have no portuguese name yet', () => {
+    const found = search(all, { ...none, text: 'flexão' });
+    expect(found.some((e) => e.pt === null && /push ?up/i.test(e.en))).toBe(true);
+  });
+
+  it('martelo, mergulho and prancha find hammer, dip and plank', () => {
+    for (const [word, english] of [['martelo', /hammer/i], ['mergulho', /dip/i], ['prancha', /plank/i]] as const) {
+      expect(search(all, { ...none, text: word }).some((e) => english.test(e.en))).toBe(true);
+    }
+  });
+});
+
 describe('synonyms', () => {
   it('are written the way the search compares words (no accents, lowercase)', () => {
     for (const [word, english] of Object.entries(SYNONYMS)) {

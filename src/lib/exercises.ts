@@ -50,6 +50,9 @@ export const SYNONYMS: Record<string, string[]> = {
   desenvolvimento: ['shoulder press', 'military press'], afundo: ['lunge'], passada: ['lunge'],
   terra: ['dead lift', 'deadlift'], flexora: ['leg curl'], extensora: ['leg extension'], abdominal: ['crunch'],
   encolhimento: ['shrug'], crucifixo: ['fly', 'flys'], triceps: ['tricep'], biceps: ['bicep'],
+  // the ones below still had exercises only in english that a search in portuguese missed
+  flexao: ['push up', 'pushup'], martelo: ['hammer'], mergulho: ['dip'], paralelas: ['dip'],
+  prancha: ['plank'], adutora: ['adduct'], abdutora: ['abduct'], gluteo: ['glute'],
 };
 
 // synonyms only count at the start of a word, or "remada" (row) finds "narrow stance squat"
