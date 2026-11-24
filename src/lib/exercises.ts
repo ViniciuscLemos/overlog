@@ -53,6 +53,8 @@ export const SYNONYMS: Record<string, string[]> = {
   // the ones below still had exercises only in english that a search in portuguese missed
   flexao: ['push up', 'pushup'], martelo: ['hammer'], mergulho: ['dip'], paralelas: ['dip'],
   prancha: ['plank'], adutora: ['adduct'], abdutora: ['abduct'], gluteo: ['glute'],
+  // 9 of the 26 one arm / one leg exercises don't say "unilateral" in their portuguese name
+  unilateral: ['one arm', 'single arm', 'one leg', 'single leg'],
 };
 
 // synonyms only count at the start of a word, or "remada" (row) finds "narrow stance squat"

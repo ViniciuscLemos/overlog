@@ -80,6 +80,12 @@ describe('portuguese words for exercises still in english', () => {
     expect(found.some((e) => e.pt === null && /push ?up/i.test(e.en))).toBe(true);
   });
 
+  it('unilateral finds the one arm and one leg exercises, whatever their portuguese name says', () => {
+    const found = search(all, { ...none, text: 'unilateral' });
+    const oneSide = all.filter((e) => /one arm|single arm|one leg|single leg/i.test(e.en));
+    expect(oneSide.every((e) => found.includes(e))).toBe(true);
+  });
+
   it('martelo, mergulho and prancha find hammer, dip and plank', () => {
     for (const [word, english] of [['martelo', /hammer/i], ['mergulho', /dip/i], ['prancha', /plank/i]] as const) {
       expect(search(all, { ...none, text: word }).some((e) => english.test(e.en))).toBe(true);
