@@ -7,7 +7,7 @@ import { displayName, imageUrl, loadExercises, type Exercise } from '../lib/exer
 import { t } from '../lib/i18n';
 import { restLabel } from '../lib/routines';
 import {
-  clockLabel, durationLabel, formatKg, formatSet, incrementFor, isRecord, nextStep, parseNumber, records, stepText, type PlannedExercise,
+  clockLabel, durationLabel, formatKg, formatSet, incrementFor, isRecord, nextStep, parseNumber, parseWeight, records, stepText, type PlannedExercise,
 } from '../lib/workouts';
 
 function useNow(ms: number) {
@@ -269,7 +269,7 @@ function SetRow({ index, set, bodyweight, weightHint, repsHint, record, onDone }
       return;
     }
     // an empty field takes the grey hint, so repeating last time is one tap
-    const w = parseNumber(weight) ?? weightHint ?? (bodyweight ? 0 : null);
+    const w = parseWeight(weight) ?? weightHint ?? (bodyweight ? 0 : null);
     const r = parseNumber(reps) ?? repsHint ?? null;
     if (w === null) return weightInput.current?.focus();
     if (r === null) return repsInput.current?.focus();
@@ -289,7 +289,7 @@ function SetRow({ index, set, bodyweight, weightHint, repsHint, record, onDone }
         placeholder={weightHint !== undefined ? formatKg(weightHint) : bodyweight ? '0' : 'kg'}
         value={weight}
         onChange={(e) => setWeight(e.target.value)}
-        onBlur={() => save({ weightKg: parseNumber(weight) })}
+        onBlur={() => save({ weightKg: parseWeight(weight) })}
       />
       <input
         ref={repsInput}

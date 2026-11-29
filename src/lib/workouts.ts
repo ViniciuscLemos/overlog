@@ -25,6 +25,16 @@ export function parseNumber(text: string): number | null {
   return clean === '' || !Number.isFinite(n) || n < 0 ? null : n;
 }
 
+// some gyms have plates and dumbbells in pounds: "45 lb" is typed as it reads and kept in kg,
+// to one decimal, so the progression and the charts don't mix units
+const LB = 0.45359237;
+export function parseWeight(text: string): number | null {
+  const pounds = text.trim().toLowerCase().match(/^(.*?)\s*(lbs?|libras?)$/);
+  if (!pounds) return parseNumber(text);
+  const n = parseNumber(pounds[1]!);
+  return n === null ? null : Math.round(n * LB * 10) / 10;
+}
+
 export const formatKg = (kg: number) => {
   const text = String(Math.round(kg * 100) / 100);
   return lang === 'pt' ? text.replace('.', ',') : text;

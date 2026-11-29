@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  clockLabel, durationLabel, estimatedMax, formatKg, formatSet, incrementFor, isRecord, nextStep, parseNumber, records, stepText,
+  clockLabel, durationLabel, estimatedMax, formatKg, formatSet, incrementFor, isRecord, nextStep, parseNumber, parseWeight, records, stepText,
   summarize,
 } from '../src/lib/workouts';
 
@@ -18,6 +18,15 @@ describe('typing numbers', () => {
     expect(parseNumber('8 reps')).toBe(8);
     expect(parseNumber('kg')).toBeNull();
     expect(parseNumber('-5')).toBeNull();
+  });
+
+  it('a weight in pounds is kept in kg', () => {
+    expect(parseWeight('45 lb')).toBe(20.4);
+    expect(parseWeight('135lbs')).toBe(61.2);
+    expect(parseWeight('22,5 libras')).toBe(10.2);
+    expect(parseWeight('82,5 kg')).toBe(82.5);
+    expect(parseWeight('lb')).toBeNull();
+    expect(parseWeight('-10 lb')).toBeNull();
   });
 
   it('shows kilos the brazilian way', () => {
