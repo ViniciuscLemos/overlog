@@ -7,7 +7,7 @@ import { displayName, imageUrl, loadExercises, type Exercise } from '../lib/exer
 import { t } from '../lib/i18n';
 import { restLabel } from '../lib/routines';
 import {
-  clockLabel, durationLabel, formatKg, formatSet, incrementFor, isRecord, nextStep, parseNumber, parseWeight, records, stepText, type PlannedExercise,
+  clockLabel, durationLabel, formatKg, formatSet, incrementFor, isRecord, nextStep, parseNumber, parseWeight, platesPerSide, records, stepText, type PlannedExercise,
 } from '../lib/workouts';
 
 function useNow(ms: number) {
@@ -191,6 +191,11 @@ function ExerciseBlock({ workoutId, slot, plan, exercise, who, note, sets, last:
       {last.length > 0 && <p className="last">{t.workout.last} {last.map(formatSet).join(' · ')}</p>}
       {lastNote && <p className="last">{t.workout.lastNote} {lastNote}</p>}
       <p className="step">{stepText(step, bodyweight)}</p>
+      {/* on a barbell the number alone still means doing the math with the plates */}
+      {exercise?.equipment === 'barbell' && stepWeight !== undefined && (() => {
+        const plates = platesPerSide(stepWeight);
+        return plates && <p className="plates">{plates.length ? t.workout.plates(plates.map(formatKg).join(' + ')) : t.workout.justBar}</p>;
+      })()}
 
       <div className="set-row set-head" aria-hidden="true">
         <span>#</span>

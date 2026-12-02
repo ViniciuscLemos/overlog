@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  clockLabel, durationLabel, estimatedMax, formatKg, formatSet, incrementFor, isRecord, nextStep, parseNumber, parseWeight, records, stepText,
+  clockLabel, durationLabel, estimatedMax, formatKg, formatSet, incrementFor, isRecord, nextStep, parseNumber, parseWeight, platesPerSide, records, stepText,
   summarize,
 } from '../src/lib/workouts';
 
@@ -18,6 +18,16 @@ describe('typing numbers', () => {
     expect(parseNumber('8 reps')).toBe(8);
     expect(parseNumber('kg')).toBeNull();
     expect(parseNumber('-5')).toBeNull();
+  });
+
+  it('says which plates go on each side of the bar', () => {
+    expect(platesPerSide(70)).toEqual([25]);
+    expect(platesPerSide(85)).toEqual([25, 5, 2.5]);
+    expect(platesPerSide(102.5)).toEqual([25, 15, 1.25]);
+    expect(platesPerSide(20)).toEqual([]);
+    expect(platesPerSide(15)).toBeNull();
+    // 61 kg would need 0.5 kg plates
+    expect(platesPerSide(61)).toBeNull();
   });
 
   it('a weight in pounds is kept in kg', () => {

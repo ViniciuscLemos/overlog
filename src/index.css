@@ -167,6 +167,7 @@ main { max-width: 680px; margin: 0 auto; padding: 0 16px 40px; }
 .target, .last, .step { margin: 6px 0 0; font-size: 14px; }
 .target, .last { color: var(--muted); }
 .step { color: var(--strong); }
+.plates { margin-top: 2px; color: var(--muted); font-size: 14px; }
 .set-row { display: grid; grid-template-columns: 24px 1fr 1fr 1fr 48px; gap: 10px; align-items: center; margin-top: 4px; }
 .set-row > span:first-child { color: var(--muted); font-size: 14px; }
 .set-head { margin-top: 12px; color: var(--muted); font-size: 12px; }

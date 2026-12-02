@@ -52,6 +52,27 @@ const INCREMENT: Record<string, number> = {
 };
 export const incrementFor = (equipment: string) => INCREMENT[equipment] ?? 2;
 
+// the plates found in most gyms here, heaviest first
+const PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
+
+/**
+ * What goes on each side of a 20 kg bar for this total, heaviest plates first: 70 kg is
+ * [25], 85 kg is [25, 5, 2.5]. An empty list is the bar alone; null when it can't be made (under the bar, or
+ * a total that needs plates smaller than 1.25).
+ */
+export function platesPerSide(totalKg: number, barKg = 20): number[] | null {
+  let side = Math.round(((totalKg - barKg) / 2) * 100) / 100;
+  if (side < 0) return null;
+  const plates: number[] = [];
+  for (const plate of PLATES) {
+    while (side >= plate - 1e-9) {
+      plates.push(plate);
+      side = Math.round((side - plate) * 100) / 100;
+    }
+  }
+  return side === 0 ? plates : null;
+}
+
 export type Step =
   | { kind: 'first' }
   | { kind: 'up'; weightKg: number; from: number }
