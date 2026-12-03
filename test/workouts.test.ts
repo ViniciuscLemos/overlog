@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  clockLabel, durationLabel, estimatedMax, formatKg, formatSet, incrementFor, isRecord, nextStep, parseNumber, parseWeight, platesPerSide, records, stepText,
+  clockLabel, durationLabel, estimatedMax, formatKg, formatSet, incrementFor, isRecord, nextStep, parseNumber, parseWeight, platesPerSide, records, stepText, warmUps,
   summarize,
 } from '../src/lib/workouts';
 
@@ -28,6 +28,16 @@ describe('typing numbers', () => {
     expect(platesPerSide(15)).toBeNull();
     // 61 kg would need 0.5 kg plates
     expect(platesPerSide(61)).toBeNull();
+  });
+
+  it('suggests warm-up sets before a barbell weight', () => {
+    expect(warmUps(100)).toEqual([
+      { weightKg: 20, reps: 10 }, { weightKg: 50, reps: 5 }, { weightKg: 70, reps: 3 }, { weightKg: 85, reps: 2 },
+    ]);
+    // 50% of 45 rounds to 22.5 and 70% to 32.5; 85% would be 37.5
+    expect(warmUps(45).map((w) => w.weightKg)).toEqual([20, 22.5, 32.5, 37.5]);
+    // light enough to start on
+    expect(warmUps(35)).toEqual([]);
   });
 
   it('a weight in pounds is kept in kg', () => {

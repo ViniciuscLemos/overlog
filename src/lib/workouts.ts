@@ -73,6 +73,22 @@ export function platesPerSide(totalKg: number, barKg = 20): number[] | null {
   return side === 0 ? plates : null;
 }
 
+/**
+ * Warm-up sets before a barbell weight: the bar alone, then about 50%, 70% and 85% of it with
+ * fewer reps each time, so the work sets start warm without tiring them. Rounded to 2.5 kg (what
+ * the smallest plates make), and a step that would land on the bar or on the weight itself is
+ * dropped. Nothing for a weight light enough to start on.
+ */
+export function warmUps(workKg: number, barKg = 20): { weightKg: number; reps: number }[] {
+  if (workKg < barKg * 2) return [];
+  const sets = [{ weightKg: barKg, reps: 10 }];
+  for (const [share, reps] of [[0.5, 5], [0.7, 3], [0.85, 2]] as const) {
+    const weightKg = Math.round((workKg * share) / 2.5) * 2.5;
+    if (weightKg > sets[sets.length - 1]!.weightKg && weightKg < workKg) sets.push({ weightKg, reps });
+  }
+  return sets;
+}
+
 export type Step =
   | { kind: 'first' }
   | { kind: 'up'; weightKg: number; from: number }
