@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { exerciseHistory } from '../lib/db';
 import { t } from '../lib/i18n';
-import { dateLabel, formatKg, formatSet, records, setEstimate } from '../lib/workouts';
+import { dateLabel, formatKg, formatSet, records, setEstimate, weightsForReps } from '../lib/workouts';
 
 const W = 320;
 const H = 120;
@@ -65,6 +65,17 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
               <span className="muted">
                 ({t.records.bestHint}: {formatKg(Math.round(setEstimate(best.best)))} kg)
               </span>
+            </dd>
+          </>
+        )}
+        {weighted && best.best && (
+          <>
+            <dt>{t.records.otherReps}</dt>
+            <dd>
+              {weightsForReps(setEstimate(best.best))
+                .map((w) => `${w.reps} × ${formatKg(w.weightKg)}`)
+                .join(' · ')}{' '}
+              <span className="muted">({t.records.otherRepsHint})</span>
             </dd>
           </>
         )}

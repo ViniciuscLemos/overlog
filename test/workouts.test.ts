@@ -1,11 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import {
-  clockLabel, durationLabel, estimatedMax, formatKg, formatSet, incrementFor, isRecord, nextStep, parseNumber, parseWeight, platesPerSide, records, stepText, warmUps,
+  clockLabel, durationLabel, estimatedMax, weightsForReps, formatKg, formatSet, incrementFor, isRecord, nextStep, parseNumber, parseWeight, platesPerSide, records, stepText, warmUps,
   summarize,
 } from '../src/lib/workouts';
 
 const set = (weightKg: number | null, reps: number | null, rir: number | null = 1, done = true) => ({ weightKg, reps, rir, done });
 const range = { repMin: 5, repMax: 9 };
+
+describe('weights for other reps', () => {
+  it('goes back from the best set, rounded down to half a kilo', () => {
+    const max = estimatedMax(80, 8);
+    const table = weightsForReps(max);
+    expect(table.map((w) => w.reps)).toEqual([3, 5, 8, 10, 12]);
+    // the reps of the best set give its own weight back
+    expect(table.find((w) => w.reps === 8)!.weightKg).toBe(80);
+    expect(table.find((w) => w.reps === 5)!.weightKg).toBe(86.5);
+    expect(table.find((w) => w.reps === 12)!.weightKg).toBe(72);
+    expect(weightsForReps(max, [1])).toEqual([{ reps: 1, weightKg: 98 }]);
+  });
+});
 
 describe('typing numbers', () => {
   it('takes a comma or a dot', () => {

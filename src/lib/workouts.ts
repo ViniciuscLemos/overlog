@@ -171,6 +171,13 @@ export const estimatedMax = (weightKg: number, reps: number, rir = 0) => weightK
 export const setEstimate = (s: Pick<SetLike, 'weightKg' | 'reps'>) => estimatedMax(s.weightKg ?? 0, s.reps ?? 0);
 const estimate = setEstimate;
 
+// the same formula backwards: from the best set, about how much for other rep counts, to pick
+// a weight when the routine changes the range. Rounded down to half a kilo, never up (the
+// tiny nudge keeps 79.99999 from the float math as 80)
+export function weightsForReps(maxKg: number, reps = [3, 5, 8, 10, 12]) {
+  return reps.map((r) => ({ reps: r, weightKg: Math.floor((maxKg / (1 + r / 30)) * 2 + 1e-9) / 2 }));
+}
+
 export interface Records<T extends SetLike = SetLike> {
   heaviest: T | null;
   best: T | null; // by estimated max, so 80 x 9 can beat 82 x 6
