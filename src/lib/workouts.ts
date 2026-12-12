@@ -150,6 +150,13 @@ export function summarize(sets: (SetLike & { exerciseId: string })[]): Summary {
   };
 }
 
+// volume against the last time this workout was done, in whole percent: +6 means 6% more kg moved.
+// null when there's nothing to compare (first time, or a bodyweight-only day with 0 kg)
+export function volumeChange(now: Summary, before: Summary | null | undefined) {
+  if (!before || before.volumeKg <= 0 || now.volumeKg <= 0) return null;
+  return Math.round(((now.volumeKg - before.volumeKg) / before.volumeKg) * 100);
+}
+
 export function durationLabel(ms: number) {
   const minutes = Math.max(0, Math.round(ms / 60000));
   if (minutes < 60) return `${minutes} min`;

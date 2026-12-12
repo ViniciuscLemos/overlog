@@ -171,6 +171,9 @@ const pt = {
     setsLabel: 'Séries',
     exercises: 'Exercícios',
     volume: 'Volume',
+    vsLast: 'Vs. o anterior',
+    change: (pct: number, date: string) =>
+      pct === 0 ? `igual ao de ${date}` : `${pct > 0 ? '+' : '−'}${Math.abs(pct)}% (${date})`,
     send: (who: string) => `Mandar a parte de ${who}`,
     shareTitle: (who: string) => `Treino de ${who}`,
   },
@@ -362,6 +365,9 @@ const en: typeof pt = {
     setsLabel: 'Sets',
     exercises: 'Exercises',
     volume: 'Volume',
+    vsLast: 'Vs. last time',
+    change: (pct: number, date: string) =>
+      pct === 0 ? `same as ${date}` : `${pct > 0 ? '+' : '−'}${Math.abs(pct)}% (${date})`,
     send: (who: string) => `Send ${who} their part`,
     shareTitle: (who: string) => `${who}'s workout`,
   },

@@ -80,6 +80,16 @@ export const activeWorkout = () => db.workouts.filter((w) => w.finishedAt === nu
 export const lastFinishedWorkout = () =>
   db.workouts.orderBy('startedAt').reverse().filter((w) => w.finishedAt !== null).first();
 
+// the finished workout of the same routine that came right before this one, to compare with
+export async function previousOfRoutine(workoutId: number) {
+  const current = await db.workouts.get(workoutId);
+  if (!current || current.routineId === null) return undefined;
+  return db.workouts
+    .where('startedAt').below(current.startedAt).reverse()
+    .filter((w) => w.routineId === current.routineId && w.finishedAt !== null)
+    .first();
+}
+
 // only one workout at a time: starting again goes back to the one already open
 const emptySet = (workoutId: number, slot: number, exerciseId: string, who?: string): LoggedSet => ({
   workoutId, exerciseId, slot, weightKg: null, reps: null, rir: null, done: false, doneAt: null, ...(who ? { who } : {}),

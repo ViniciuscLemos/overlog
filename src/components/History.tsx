@@ -1,10 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { partnerShare, shareFileName } from '../lib/backup';
-import { db, workoutSets, type LoggedSet } from '../lib/db';
+import { db, previousOfRoutine, workoutSets, type LoggedSet } from '../lib/db';
 import { displayName, loadExercises, type Exercise } from '../lib/exercises';
 import { locale, t } from '../lib/i18n';
-import { dateLabel, durationLabel, formatSet, summarize } from '../lib/workouts';
+import { dateLabel, durationLabel, formatSet, summarize, volumeChange } from '../lib/workouts';
 
 const volumeLabel = (kg: number) => `${Math.round(kg).toLocaleString(locale)} kg`;
 
@@ -51,6 +51,11 @@ export function History() {
 export function WorkoutSummary({ id }: { id: number }) {
   const workout = useLiveQuery(() => db.workouts.get(id), [id]);
   const sets = useLiveQuery(() => workoutSets(id), [id]);
+  const before = useLiveQuery(async () => {
+    const previous = await previousOfRoutine(id);
+    if (!previous) return null;
+    return { date: previous.startedAt, summary: summarize((await workoutSets(previous.id!)).filter((s) => !s.who)) };
+  }, [id]);
   const [byId, setById] = useState<Map<string, Exercise>>(new Map());
   useTitle(workout?.name ?? t.routines.defaultName);
 
@@ -63,6 +68,7 @@ export function WorkoutSummary({ id }: { id: number }) {
 
   const mine = sets.filter((s) => !s.who);
   const summary = summarize(mine);
+  const change = before ? volumeChange(summary, before.summary) : null;
 
   async function remove() {
     if (!window.confirm(t.history.remove(workout!.name, dateLabel(workout!.startedAt)))) return;
@@ -88,6 +94,12 @@ export function WorkoutSummary({ id }: { id: number }) {
         <dd>{summary.exercises}</dd>
         <dt>{t.history.volume}</dt>
         <dd>{volumeLabel(summary.volumeKg)}</dd>
+        {change !== null && (
+          <>
+            <dt>{t.history.vsLast}</dt>
+            <dd>{t.history.change(change, dateLabel(before!.date))}</dd>
+          </>
+        )}
       </dl>
 
       <SetList sets={mine} byId={byId} notes={workout.notes} />

@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   activeWorkout, addSet, createRoutine, db, discardWorkout, exerciseHistory, finishWorkout, lastFinishedWorkout,
-  saveRoutine, startWorkout, updateSet, workoutSets,
+  previousOfRoutine, saveRoutine, startWorkout, updateSet, workoutSets,
 } from '../src/lib/db';
 import { addExercise } from '../src/lib/routines';
 
@@ -89,5 +89,24 @@ describe('history of an exercise', () => {
     await check(first.id!, 80, 8);
     await updateSet(first.id!, { done: false, doneAt: null });
     expect(await exerciseHistory('bench-press')).toEqual([]);
+  });
+});
+
+describe('the workout before', () => {
+  it('is the last finished one of the same routine, not just the last one', async () => {
+    const lower = (await createRoutine('Lower 1')) as number;
+    await saveRoutine(lower, { exercises: addExercise([], 'squat') });
+    const done = async (routine: number) => {
+      const id = await startWorkout(routine);
+      const [first] = await workoutSets(id);
+      await check(first.id!, 60, 8);
+      await finishWorkout(id);
+      return id;
+    };
+    const a = await done(upper);
+    await done(lower);
+    const b = await done(upper);
+    expect((await previousOfRoutine(b))?.id).toBe(a);
+    expect(await previousOfRoutine(a)).toBeUndefined();
   });
 });

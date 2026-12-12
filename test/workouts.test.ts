@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   clockLabel, durationLabel, estimatedMax, weightsForReps, formatKg, formatSet, incrementFor, isRecord, nextStep, parseNumber, parseWeight, platesPerSide, records, stepText, warmUps,
-  summarize,
+  summarize, volumeChange,
 } from '../src/lib/workouts';
 
 const set = (weightKg: number | null, reps: number | null, rir: number | null = 1, done = true) => ({ weightKg, reps, rir, done });
@@ -117,6 +117,15 @@ describe('summary', () => {
       { exerciseId: 'b', ...set(20, 10, null, false) },
     ];
     expect(summarize(sets)).toEqual({ sets: 2, volumeKg: 1200, exercises: 1 });
+  });
+
+  it('compares volume with the last time, in whole percent', () => {
+    const day = (volumeKg: number) => ({ sets: 6, volumeKg, exercises: 3 });
+    expect(volumeChange(day(5300), day(5000))).toBe(6);
+    expect(volumeChange(day(4500), day(5000))).toBe(-10);
+    expect(volumeChange(day(5000), day(5000))).toBe(0);
+    expect(volumeChange(day(5000), null)).toBeNull();
+    expect(volumeChange(day(0), day(0))).toBeNull();
   });
 
   it('labels time', () => {
