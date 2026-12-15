@@ -4,7 +4,8 @@ import { partnerShare, shareFileName } from '../lib/backup';
 import { db, previousOfRoutine, workoutSets, type LoggedSet } from '../lib/db';
 import { displayName, loadExercises, type Exercise } from '../lib/exercises';
 import { locale, t } from '../lib/i18n';
-import { dateLabel, durationLabel, formatSet, summarize, volumeChange } from '../lib/workouts';
+import { MUSCLES } from '../lib/labels';
+import { dateLabel, doneSetsPerMuscle, durationLabel, formatSet, summarize, volumeChange, WEEK_MS } from '../lib/workouts';
 
 const volumeLabel = (kg: number) => `${Math.round(kg).toLocaleString(locale)} kg`;
 
@@ -20,17 +21,35 @@ function useTitle(title: string) {
 export function History() {
   const workouts = useLiveQuery(async () => {
     const done = await db.workouts.orderBy('startedAt').reverse().filter((w) => w.finishedAt !== null).toArray();
-    return Promise.all(done.map(async (w) => ({ ...w, summary: summarize((await workoutSets(w.id!)).filter((s) => !s.who)) })));
+    return Promise.all(done.map(async (w) => {
+      const mine = (await workoutSets(w.id!)).filter((s) => !s.who);
+      return { ...w, mine, summary: summarize(mine) };
+    }));
   });
+  const [byId, setById] = useState<Map<string, Exercise>>(new Map());
   useTitle(t.history.title);
 
+  useEffect(() => {
+    loadExercises().then((all) => setById(new Map(all.map((e) => [e.id, e]))));
+  }, []);
+
   if (!workouts) return null;
+
+  const since = Date.now() - WEEK_MS;
+  const week = workouts.filter((w) => w.startedAt >= since);
+  const perMuscle = doneSetsPerMuscle(week.flatMap((w) => w.mine), (exerciseId) => byId.get(exerciseId)?.primary);
 
   return (
     <section className="routines">
       <a className="back" href="#/treinos">{t.editor.back}</a>
       <h2>{t.history.title}</h2>
       {workouts.length === 0 && <p className="muted">{t.history.empty}</p>}
+      {perMuscle.length > 0 && (
+        <div className="week">
+          <p className="count">{t.history.week(week.length)}</p>
+          <p className="last">{perMuscle.map(([muscle, sets]) => `${MUSCLES[muscle] ?? muscle} ${sets}`).join(' · ')}</p>
+        </div>
+      )}
       <ul className="rotation">
         {workouts.map((w) => (
           <li key={w.id}>

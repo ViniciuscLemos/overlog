@@ -150,6 +150,22 @@ export function summarize(sets: (SetLike & { exerciseId: string })[]): Summary {
   };
 }
 
+// sets actually done per primary muscle, biggest first. The routine editor counts what's planned;
+// this counts what happened, so a skipped exercise or an extra set shows up in the week
+export function doneSetsPerMuscle(
+  sets: (Pick<SetLike, 'done'> & { exerciseId: string })[],
+  primaryOf: (exerciseId: string) => string[] | undefined,
+): [string, number][] {
+  const count = new Map<string, number>();
+  for (const s of sets) {
+    if (!s.done) continue;
+    for (const muscle of primaryOf(s.exerciseId) ?? []) count.set(muscle, (count.get(muscle) ?? 0) + 1);
+  }
+  return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+export const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
 // volume against the last time this workout was done, in whole percent: +6 means 6% more kg moved.
 // null when there's nothing to compare (first time, or a bodyweight-only day with 0 kg)
 export function volumeChange(now: Summary, before: Summary | null | undefined) {

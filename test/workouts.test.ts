@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   clockLabel, durationLabel, estimatedMax, weightsForReps, formatKg, formatSet, incrementFor, isRecord, nextStep, parseNumber, parseWeight, platesPerSide, records, stepText, warmUps,
-  summarize, volumeChange,
+  summarize, volumeChange, doneSetsPerMuscle,
 } from '../src/lib/workouts';
 
 const set = (weightKg: number | null, reps: number | null, rir: number | null = 1, done = true) => ({ weightKg, reps, rir, done });
@@ -159,5 +159,21 @@ describe('records', () => {
     expect(isRecord(set(80, 9), set(80, 9))).toBe(false);
     expect(isRecord(set(80, 9), null)).toBe(false);
     expect(isRecord(set(90, 9, 1, false), set(80, 9))).toBe(false);
+  });
+});
+
+describe('sets per muscle in the week', () => {
+  const primary: Record<string, string[]> = { bench: ['chest'], row: ['middle back', 'lats'], curl: ['biceps'] };
+  const of = (id: string) => primary[id];
+  const logged = (exerciseId: string, done = true) => ({ exerciseId, done });
+
+  it('counts only the sets that were ticked, biggest first', () => {
+    const sets = [logged('bench'), logged('bench'), logged('bench', false), logged('row'), logged('curl'), logged('curl'), logged('curl')];
+    expect(doneSetsPerMuscle(sets, of)).toEqual([['biceps', 3], ['chest', 2], ['lats', 1], ['middle back', 1]]);
+  });
+
+  it('skips exercises it does not know yet', () => {
+    expect(doneSetsPerMuscle([logged('mystery'), logged('bench')], of)).toEqual([['chest', 1]]);
+    expect(doneSetsPerMuscle([], of)).toEqual([]);
   });
 });

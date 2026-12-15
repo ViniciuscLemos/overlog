@@ -176,6 +176,7 @@ const pt = {
       pct === 0 ? `igual ao de ${date}` : `${pct > 0 ? '+' : '−'}${Math.abs(pct)}% (${date})`,
     send: (who: string) => `Mandar a parte de ${who}`,
     shareTitle: (who: string) => `Treino de ${who}`,
+    week: (n: number) => `Últimos 7 dias: ${plural(n, 'treino', 'treinos')}, séries por músculo`,
   },
 
   backup: {
@@ -370,6 +371,7 @@ const en: typeof pt = {
       pct === 0 ? `same as ${date}` : `${pct > 0 ? '+' : '−'}${Math.abs(pct)}% (${date})`,
     send: (who: string) => `Send ${who} their part`,
     shareTitle: (who: string) => `${who}'s workout`,
+    week: (n: number) => `Last 7 days: ${plural(n, 'workout', 'workouts')}, sets per muscle`,
   },
 
   backup: {
