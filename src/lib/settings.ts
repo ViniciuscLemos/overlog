@@ -3,9 +3,10 @@ import { useState } from 'react';
 // small per-phone preferences; the workouts themselves live in IndexedDB
 export interface Settings {
   rpg: boolean;
+  restSound: boolean;
 }
 
-const DEFAULTS: Settings = { rpg: true };
+const DEFAULTS: Settings = { rpg: true, restSound: true };
 
 export function readSettings(): Settings {
   try {

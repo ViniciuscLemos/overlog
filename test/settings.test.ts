@@ -10,7 +10,7 @@ describe('settings', () => {
 
   it('starts with the defaults on a new phone', () => {
     fakeStorage(null);
-    expect(readSettings()).toEqual({ rpg: true });
+    expect(readSettings()).toEqual({ rpg: true, restSound: true });
   });
 
   it('keeps what was saved', () => {
@@ -18,8 +18,13 @@ describe('settings', () => {
     expect(readSettings().rpg).toBe(false);
   });
 
+  it('a phone saved before the rest alert existed gets it on', () => {
+    fakeStorage('{"rpg":false}');
+    expect(readSettings()).toEqual({ rpg: false, restSound: true });
+  });
+
   it('a broken value falls back to the defaults instead of breaking the page', () => {
     fakeStorage('{rpg');
-    expect(readSettings()).toEqual({ rpg: true });
+    expect(readSettings()).toEqual({ rpg: true, restSound: true });
   });
 });

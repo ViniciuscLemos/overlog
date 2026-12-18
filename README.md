@@ -26,7 +26,7 @@ Muscle grows when you train close to failure and keep adding weight or reps, so 
 
 You start the next workout in the rotation and each exercise shows what you did last time and what to do today. The rule is double progression: stay on a weight until every set hits the top of the rep range, then go up by the smallest jump that equipment has (2 kg on a barbell or dumbbell, 5 kg on a machine). RIR covers the edge cases, so 3 or more reps left means get closer to failure first, and missing the bottom of the range at RIR 0 means the weight is too heavy. Weights are kept in kg, and a gym with plates in pounds isn't a problem: `45 lb` is saved as 20.4 kg. On a barbell, under what to do today it also says which plates go on each side of a 20 kg bar (85 kg: 25 + 5 + 2,5), so there's no math between sets. From 40 kg up it also suggests the warm-up: the bar for 10, then about 50%, 70% and 85% of the weight with fewer reps each time (100 kg: 20 × 10 · 50 × 5 · 70 × 3 · 85 × 2). Each exercise's records also turn the best set around into a weight for other rep counts (best 80 × 8: 5 × 86,5 · 10 × 76 · 12 × 72), for when the routine changes the range and the first session is a guess.
 
-An empty field takes last time's number when you tick the set, so repeating it is one tap. Everything saves as you go, so closing the app in the middle of a workout is fine. There's a rest countdown at the bottom (based on the clock, not a timer that iOS can pause) and the screen stays on.
+An empty field takes last time's number when you tick the set, so repeating it is one tap. Everything saves as you go, so closing the app in the middle of a workout is fine. There's a rest countdown at the bottom (based on the clock, not a timer that iOS can pause) and the screen stays on. When it reaches zero the phone beeps three times and buzzes, so it can stay on the bench (iPhones can't buzz from the browser, and on silent they don't beep either). It can be turned off in Settings.
 
 After that there's a history of every workout. On top it counts the sets actually done per muscle in the last 7 days (Chest 12 · Lats 10 · Quads 8), which is what the volume studies talk about, and not what the routine planned. A finished one shows how much volume it had next to the last time the same workout was done (+6% vs. last Tuesday's Upper 1), so a bad day or a good week shows up without opening every exercise. Each exercise also gets a chart of its best set per session. That uses an estimated max so 80 kg x 9 and 82 kg x 7 can be compared. The same page shows the records (heaviest set, best set, most reps), and a set that beats the record gets a PR mark while you log it.
 
@@ -44,7 +44,7 @@ Everything stays on the phone in IndexedDB, no account. Since that means clearin
 
 ## Next
 
-Custom exercises, a sound when the rest is over, and offering to update the saved workout when I change something in the middle of one. The exercise steps from Everkinetic are only in English for now, so translating them is on the list too. The exercises without a drawing will get a black and white muscle map in the same style.
+Custom exercises and offering to update the saved workout when I change something in the middle of one. The exercise steps from Everkinetic are only in English for now, so translating them is on the list too. The exercises without a drawing will get a black and white muscle map in the same style.
 
 ## How it's made
 

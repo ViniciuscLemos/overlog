@@ -5,7 +5,9 @@ import {
 } from '../lib/db';
 import { displayName, imageUrl, loadExercises, type Exercise } from '../lib/exercises';
 import { t } from '../lib/i18n';
+import { restJustEnded, restOverAlert, unlockSound, type RestTick } from '../lib/restAlert';
 import { restLabel } from '../lib/routines';
+import { readSettings } from '../lib/settings';
 import {
   clockLabel, durationLabel, formatKg, formatSet, incrementFor, isRecord, nextStep, parseNumber, parseWeight, platesPerSide, records, warmUps, stepText, type PlannedExercise,
 } from '../lib/workouts';
@@ -41,7 +43,14 @@ export function Workout({ id }: { id: number }) {
   const [last, setLast] = useState<Map<string, Last>>(new Map());
   const [who, setWho] = useState<string | undefined>(undefined);
   const now = useNow(1000);
+  const restTick = useRef<RestTick | null>(null);
   useWakeLock();
+
+  // any tap in the workout lets the page make sound later, when the rest ends
+  useEffect(() => {
+    document.addEventListener('pointerdown', unlockSound);
+    return () => document.removeEventListener('pointerdown', unlockSound);
+  }, []);
 
   useEffect(() => {
     loadExercises().then((all) => setById(new Map(all.map((e) => [e.id, e]))));
@@ -68,15 +77,22 @@ export function Workout({ id }: { id: number }) {
     };
   }, [workout]);
 
+  const lastDone = sets?.filter((s) => s.done).sort((a, b) => b.doneAt! - a.doneAt!)[0];
+  const rest = lastDone && workout ? workout.plan[lastDone.slot]?.restSeconds ?? 0 : 0;
+  const restLeft = lastDone ? lastDone.doneAt! + rest * 1000 - now : 0;
+  const lastDoneId = lastDone?.id;
+  useEffect(() => {
+    const tick = { setId: lastDoneId, left: restLeft };
+    if (restJustEnded(restTick.current, tick) && readSettings().restSound) restOverAlert();
+    restTick.current = tick;
+  }, [lastDoneId, restLeft]);
+
   if (workout === undefined || sets === undefined) return null;
   if (!workout) return <p className="muted">{t.editor.missing} <a href="#/treinos">{t.back}</a></p>;
   if (workout.finishedAt) return <p className="muted">{t.workout.finished} <a href={`#/historico/${id}`}>{t.workout.seeSummary}</a></p>;
 
   const people = [undefined, ...(workout.partners ?? [])];
   const nextPerson = () => setWho(people[(people.indexOf(who) + 1) % people.length]);
-  const lastDone = sets.filter((s) => s.done).sort((a, b) => b.doneAt! - a.doneAt!)[0];
-  const rest = lastDone ? workout.plan[lastDone.slot]?.restSeconds ?? 0 : 0;
-  const restLeft = lastDone ? lastDone.doneAt! + rest * 1000 - now : 0;
 
   async function finish() {
     const done = sets!.filter((s) => s.done).length;

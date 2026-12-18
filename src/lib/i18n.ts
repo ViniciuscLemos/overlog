@@ -203,6 +203,8 @@ const pt = {
     on: 'Ligado',
     off: 'Desligado',
     rpgText: 'XP, nível, avatar e cenários pra deixar o treino mais divertido. É só visual: desligar não esconde nem muda nada dos seus treinos e do histórico.',
+    restSound: 'Aviso do descanso',
+    restSoundText: 'Três bipes e uma vibração quando o descanso acaba, pra não precisar ficar olhando o celular. O iPhone não vibra pelo navegador, só o som. No modo silencioso o som também não toca.',
     link: 'Configurações',
   },
 
@@ -398,6 +400,8 @@ const en: typeof pt = {
     on: 'On',
     off: 'Off',
     rpgText: "XP, levels, an avatar and backgrounds to make training more fun. It's only cosmetic: turning it off doesn't hide or change anything in your workouts or history.",
+    restSound: 'Rest alert',
+    restSoundText: "Three beeps and a buzz when the rest is over, so you don't have to keep looking at the phone. iPhones can't buzz from the browser, only beep, and on silent there's no sound either.",
     link: 'Settings',
   },
 

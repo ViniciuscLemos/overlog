@@ -32,6 +32,13 @@ export function Settings() {
         <span>{settings.rpg ? t.settings.on : t.settings.off}</span>
       </label>
       <p className="muted">{t.settings.rpgText}</p>
+
+      <h3>{t.settings.restSound}</h3>
+      <label className="toggle">
+        <input type="checkbox" checked={settings.restSound} onChange={(e) => update({ restSound: e.target.checked })} />
+        <span>{settings.restSound ? t.settings.on : t.settings.off}</span>
+      </label>
+      <p className="muted">{t.settings.restSoundText}</p>
     </section>
   );
 }
