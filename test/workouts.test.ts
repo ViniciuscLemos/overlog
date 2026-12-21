@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   clockLabel, durationLabel, estimatedMax, weightsForReps, formatKg, formatSet, incrementFor, isRecord, nextStep, parseNumber, parseWeight, platesPerSide, records, stepText, warmUps,
-  summarize, volumeChange, doneSetsPerMuscle,
+  summarize, volumeChange, doneSetsPerMuscle, stuckSince,
 } from '../src/lib/workouts';
 
 const set = (weightKg: number | null, reps: number | null, rir: number | null = 1, done = true) => ({ weightKg, reps, rir, done });
@@ -138,6 +138,24 @@ describe('summary', () => {
   it('estimated max goes up with weight and with reps', () => {
     expect(estimatedMax(100, 8)).toBeGreaterThan(estimatedMax(100, 6));
     expect(estimatedMax(102, 6)).toBeGreaterThan(estimatedMax(100, 6));
+  });
+});
+
+describe('stuck exercise', () => {
+  const day = (n: number) => n * 24 * 60 * 60 * 1000;
+  const run = (values: number[]) => values.map((value, i) => ({ date: day(i), value }));
+
+  it('says how many workouts since the last better set', () => {
+    expect(stuckSince(run([90, 95, 100, 98, 99, 97, 100]))).toEqual({ sessions: 4, since: day(2) });
+    // matching the record is not beating it
+    expect(stuckSince(run([100, 100, 100, 100, 100]))).toEqual({ sessions: 4, since: day(0) });
+  });
+
+  it('leaves it alone while it is still moving or there are few workouts', () => {
+    expect(stuckSince(run([90, 95, 100, 98, 99, 101]))).toBeNull();
+    expect(stuckSince(run([100, 98, 99, 97]))).toBeNull();
+    // bodyweight exercises have no estimate to compare
+    expect(stuckSince(run([0, 0, 0, 0, 0, 0]))).toBeNull();
   });
 });
 

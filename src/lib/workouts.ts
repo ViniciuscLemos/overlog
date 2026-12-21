@@ -201,6 +201,19 @@ export function weightsForReps(maxKg: number, reps = [3, 5, 8, 10, 12]) {
   return reps.map((r) => ({ reps: r, weightKg: Math.floor((maxKg / (1 + r / 30)) * 2 + 1e-9) / 2 }));
 }
 
+// the best set of each session, oldest first. When the best one is 4 or more sessions back,
+// the exercise is stuck: same weight, same reps, week after week. Matching the record again
+// doesn't count as moving, it has to beat it
+export const STUCK_AFTER = 4;
+
+export function stuckSince(bestPerSession: { date: number; value: number }[]) {
+  const weighted = bestPerSession.filter((p) => p.value > 0);
+  if (weighted.length <= STUCK_AFTER) return null;
+  const top = weighted.reduce((best, p, i) => (p.value > weighted[best].value + 0.01 ? i : best), 0);
+  const after = weighted.length - 1 - top;
+  return after >= STUCK_AFTER ? { sessions: after, since: weighted[top].date } : null;
+}
+
 export interface Records<T extends SetLike = SetLike> {
   heaviest: T | null;
   best: T | null; // by estimated max, so 80 x 9 can beat 82 x 6

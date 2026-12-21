@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { exerciseHistory } from '../lib/db';
 import { t } from '../lib/i18n';
-import { dateLabel, formatKg, formatSet, records, setEstimate, weightsForReps } from '../lib/workouts';
+import { dateLabel, formatKg, formatSet, records, setEstimate, stuckSince, weightsForReps } from '../lib/workouts';
 
 const W = 320;
 const H = 120;
@@ -37,13 +37,12 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
   const sessions = useLiveQuery(() => exerciseHistory(exerciseId), [exerciseId]);
   if (!sessions?.length) return null;
 
-  const points = [...sessions]
-    .reverse()
-    .slice(-12)
-    .map((s) => ({
-      date: s.date,
-      value: Math.max(...s.sets.map(setEstimate)),
-    }));
+  const allPoints = [...sessions].reverse().map((s) => ({
+    date: s.date,
+    value: Math.max(...s.sets.map(setEstimate)),
+  }));
+  const points = allPoints.slice(-12);
+  const stuck = stuckSince(allPoints);
   const weighted = points.some((p) => p.value > 0);
   const best = records(sessions.flatMap((s) => s.sets));
 
@@ -86,6 +85,7 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
           </>
         )}
       </dl>
+      {stuck && <p className="muted stuck">{t.records.stuck(stuck.sessions, dateLabel(stuck.since))}</p>}
 
       <h3 className="similar-title">{t.exercise.history}</h3>
       {weighted && points.length > 1 && <Chart points={points} />}

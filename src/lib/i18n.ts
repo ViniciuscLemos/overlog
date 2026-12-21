@@ -217,6 +217,8 @@ const pt = {
     otherRepsHint: 'estimado pela melhor série, em kg',
     reps: 'Mais reps',
     pr: 'recorde',
+    stuck: (sessions: number, since: string) =>
+      `Parado há ${sessions} treinos, nenhuma série melhor desde ${since}. Uma semana mais leve (uns 10% a menos) ou trocar a variação por algumas semanas costuma destravar.`,
   },
 
   studies: {
@@ -414,6 +416,8 @@ const en: typeof pt = {
     otherRepsHint: 'estimated from the best set, in kg',
     reps: 'Most reps',
     pr: 'record',
+    stuck: (sessions: number, since: string) =>
+      `Stuck for ${sessions} workouts, no better set since ${since}. A lighter week (about 10% less) or a different variation for a few weeks usually gets it moving again.`,
   },
 
   studies: {
