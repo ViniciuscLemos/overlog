@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { backupFileName, importShared, isSharedWorkout, makeBackup, parseBackup, restoreBackup } from '../lib/backup';
 import { t } from '../lib/i18n';
+import { setsAsCsv, spreadsheetName } from '../lib/spreadsheet';
 import { dateLabel } from '../lib/workouts';
 
 export function Backup({ routineCount }: { routineCount: number }) {
@@ -9,7 +10,20 @@ export function Backup({ routineCount }: { routineCount: number }) {
 
   async function save() {
     const backup = await makeBackup();
-    const file = new File([JSON.stringify(backup)], backupFileName(), { type: 'application/json' });
+    await deliver(new File([JSON.stringify(backup)], backupFileName(), { type: 'application/json' }));
+  }
+
+  async function saveSpreadsheet() {
+    const { csv, count } = await setsAsCsv();
+    if (!count) {
+      setMessage(t.backup.noSets);
+      return;
+    }
+    setMessage('');
+    await deliver(new File([csv], spreadsheetName(), { type: 'text/csv' }));
+  }
+
+  async function deliver(file: File) {
     // on the iPhone a download from an installed app goes nowhere useful, the share sheet has "Save to Files"
     if (navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file] }).catch(() => {});
@@ -58,6 +72,7 @@ export function Backup({ routineCount }: { routineCount: number }) {
         <button type="button" className="secondary" onClick={save}>{t.backup.save}</button>
         <button type="button" className="secondary" onClick={() => input.current?.click()}>{t.backup.restore}</button>
         <button type="button" className="secondary" onClick={() => input.current?.click()}>{t.backup.import}</button>
+        <button type="button" className="secondary" onClick={saveSpreadsheet}>{t.backup.spreadsheet}</button>
       </div>
       <input
         ref={input}

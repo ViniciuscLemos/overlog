@@ -40,7 +40,7 @@ In the Workouts tab you set up your split, as many workouts as you want. They go
 
 There's a Studies tab too with the papers I based the app on (failure, progression, volume, rest, protein...), summarized in plain words with the links. I checked every DOI.
 
-Everything stays on the phone in IndexedDB, no account. Since that means clearing Safari's data loses it, the Workouts tab has a backup button that saves a JSON file (on the iPhone it opens the share sheet, so it can go to Files or iCloud) and restores it later.
+Everything stays on the phone in IndexedDB, no account. Since that means clearing Safari's data loses it, the Workouts tab has a backup button that saves a JSON file (on the iPhone it opens the share sheet, so it can go to Files or iCloud) and restores it later. Next to it, "Download spreadsheet" saves every set as a CSV (date, workout, exercise, kg, reps, RIR, note), to make your own charts or send to a coach. In Portuguese the file uses `;` and `82,5`, which is what Excel here expects.
 
 ## Next
 
